@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0]
+
+Needs server 0.118.0.
+
+- **Mark paid** on Owed to You: tick charges and mark them paid without linking a payment (cash, or
+  settled another way), with an optional note. They show under Paid as "Marked paid", with Undo.
+
 ## [0.27.1]
 
 - **Card images keep see-through backgrounds.** A PNG logo is no longer turned into a JPEG (which

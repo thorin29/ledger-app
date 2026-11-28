@@ -337,6 +337,8 @@ fun MainScreen(container: AppContainer, session: SessionState.SignedIn) {
                             phoneVm.clearMessage()
                         },
                         onLink = { person, txn, keys -> phoneVm.linkPayback(person, txn, keys) },
+                        onMarkPaid = { person, keys, note -> phoneVm.markOwedPaid(person, keys, note) },
+                        onUnmarkPaid = { id -> phoneVm.unmarkOwedPaid(id) },
                         onUnlink = { txn -> phoneVm.unlinkPayback(txn) },
                         onDismiss = { person, txn -> phoneVm.dismissPayback(person, txn) },
                     )

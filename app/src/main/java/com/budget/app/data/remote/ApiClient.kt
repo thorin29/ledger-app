@@ -310,6 +310,21 @@ class ApiClient(
         send("POST", "/api/v1/owed/link", body = body)
     }
 
+    /** Marks charges paid without a payment back (server 0.118+). */
+    suspend fun markOwedPaid(personId: String, chargeKeys: List<String>, note: String) {
+        val body = buildJsonObject {
+            put("personId", personId)
+            put("chargeKeys", kotlinx.serialization.json.JsonArray(chargeKeys.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            put("note", note)
+        }.toString()
+        send("POST", "/api/v1/owed/paid", body = body)
+    }
+
+    /** Undo for Mark paid. */
+    suspend fun unmarkOwedPaid(settleId: String) {
+        send("POST", "/api/v1/owed/unpaid", body = buildJsonObject { put("settleId", settleId) }.toString())
+    }
+
     suspend fun unlinkPayback(txnId: String) {
         send("POST", "/api/v1/owed/unlink", body = buildJsonObject { put("txnId", txnId) }.toString())
     }

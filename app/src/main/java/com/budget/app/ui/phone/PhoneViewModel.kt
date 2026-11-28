@@ -141,6 +141,8 @@ class PhoneViewModel(private val c: AppContainer) : ViewModel() {
 
     fun linkPayback(personId: String, txnId: String, keys: List<String>) = owedAction("Linked.") { c.api.linkPayback(personId, txnId, keys) }
     fun unlinkPayback(txnId: String) = owedAction("Unlinked.") { c.api.unlinkPayback(txnId) }
+    fun markOwedPaid(personId: String, keys: List<String>, note: String) = owedAction("Marked paid.") { c.api.markOwedPaid(personId, keys, note) }
+    fun unmarkOwedPaid(settleId: String) = owedAction("Reopened.") { c.api.unmarkOwedPaid(settleId) }
     fun dismissPayback(personId: String, txnId: String) = owedAction("Won't suggest that one again.") { c.api.dismissPayback(personId, txnId) }
 
     fun clearMessage() = _ui.update { it.copy(message = null) }

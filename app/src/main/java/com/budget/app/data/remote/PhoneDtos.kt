@@ -171,6 +171,8 @@ data class OwedPersonDto(
     val name: String = "",
     val charges: List<OwedChargeDto> = emptyList(),
     val paybacks: List<OwedPaybackDto> = emptyList(),
+    /** Charges marked paid without a payment (server 0.118+). */
+    val settled: List<OwedSettledDto> = emptyList(),
     val markedCents: Long = 0,
     val paidCents: Long = 0,
     /** Still owed; negative when they've paid ahead. */
@@ -194,6 +196,9 @@ data class OwedChargeDto(
     val open: Boolean get() = coveredCents < cents
     val leftCents: Long get() = cents - coveredCents
 }
+
+@Serializable
+data class OwedSettledDto(val id: String = "", val on: String = "", val note: String? = null, val cents: Long = 0)
 
 @Serializable
 data class OwedPaybackDto(val txnId: String = "", val postedOn: String = "", val merchant: String = "", val cents: Long = 0, val linkedCents: Long = 0)

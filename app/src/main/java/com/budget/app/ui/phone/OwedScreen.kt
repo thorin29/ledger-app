@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,13 +44,15 @@ import com.budget.app.ui.theme.PhIcon
 
 /**
  * Owed to You: who owes what, and for one person their open charges, payments that add up to
- * some of them (Link), and what's been paid back (Unlink).
+ * some of them (Link), Mark paid for money settled without a payment, and what's been paid back.
  */
 @Composable
 fun OwedScreen(
     ui: PhoneUi,
     onBack: () -> Unit,
     onLink: (personId: String, txnId: String, keys: List<String>) -> Unit,
+    onMarkPaid: (personId: String, keys: List<String>, note: String) -> Unit,
+    onUnmarkPaid: (settleId: String) -> Unit,
     onUnlink: (txnId: String) -> Unit,
     onDismiss: (personId: String, txnId: String) -> Unit,
 ) {
@@ -72,7 +75,7 @@ fun OwedScreen(
             ui.message?.let { Note(it, c.accent) }
             when {
                 ui.owed == null -> Note("Loading…")
-                person != null -> Person(person, onLink, onUnlink, onDismiss)
+                person != null -> Person(person, onLink, onMarkPaid, onUnmarkPaid, onUnlink, onDismiss)
                 ui.owed.isEmpty() -> Note("Nothing yet. Open a charge in Transactions and use Someone owes me.")
                 else -> {
                     PageCard {
@@ -116,11 +119,14 @@ fun OwedScreen(
 private fun Person(
     p: OwedPersonDto,
     onLink: (String, String, List<String>) -> Unit,
+    onMarkPaid: (String, List<String>, String) -> Unit,
+    onUnmarkPaid: (String) -> Unit,
     onUnlink: (String) -> Unit,
     onDismiss: (String, String) -> Unit,
 ) {
     val c = Budget.colors
     val ok = okColor()
+    var note by remember(p) { mutableStateOf("") }
     val open = p.charges.filter { it.open }
     var ticked by remember(p) { mutableStateOf(setOf<String>()) }
     var pick by remember(p) { mutableStateOf<String?>(null) }
@@ -180,13 +186,23 @@ private fun Person(
             )
             val chosen = pick ?: exact
             ActionButton("Link ${Money.format(tickedCents)} to that payment", enabled = chosen != null) { onLink(p.id, chosen!!, ticked.toList()) }
+            Text("Or, paid another way (cash):", color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            OutlinedTextField(value = note, onValueChange = { note = it.take(80) }, singleLine = true, placeholder = { Text("Note (optional)") }, modifier = Modifier.fillMaxWidth())
+            ActionButton("Mark paid · ${Money.format(tickedCents)}", primary = false) { onMarkPaid(p.id, ticked.toList(), note) }
         }
     }
 
     val paid = p.charges.filter { !it.open }
-    if (p.paybacks.isNotEmpty() || paid.isNotEmpty()) {
+    if (p.paybacks.isNotEmpty() || p.settled.isNotEmpty() || paid.isNotEmpty()) {
         Label("Paid")
         PageCard {
+            p.settled.reversed().forEach { g ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(listOfNotNull(Dates.short(g.on), "Marked paid", g.note).joinToString(" · "), color = c.ink, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(Money.format(g.cents), color = ok, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("Undo", color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(role = Role.Button) { onUnmarkPaid(g.id) }.padding(start = 12.dp, top = 6.dp, bottom = 6.dp))
+                }
+            }
             p.paybacks.reversed().forEach { b ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${Dates.short(b.postedOn)} · ${b.merchant}", color = c.ink, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -230,14 +230,17 @@ internal fun PageCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun ActionButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun ActionButton(label: String, enabled: Boolean = true, primary: Boolean = true, onClick: () -> Unit) {
     val c = Budget.colors
     Text(
         label,
-        color = c.onAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        color = if (primary) c.onAccent else c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (enabled) c.accent else c.muted, RoundedCornerShape(12.dp))
+            .then(
+                if (primary) Modifier.background(if (enabled) c.accent else c.muted, RoundedCornerShape(12.dp))
+                else Modifier.background(c.surface, RoundedCornerShape(12.dp)).border(1.5.dp, c.line, RoundedCornerShape(12.dp)),
+            )
             .clickable(role = Role.Button, enabled = enabled, onClick = onClick)
             .padding(vertical = 13.dp, horizontal = 10.dp),
     )
