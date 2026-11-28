@@ -58,6 +58,7 @@ fun OwedScreen(
 ) {
     val c = Budget.colors
     var openId by remember { mutableStateOf<String?>(null) }
+    var showPaidUp by remember { mutableStateOf(false) }
     val person = ui.owed?.firstOrNull { it.id == openId }
     BackHandler { if (openId != null) openId = null else onBack() }
 
@@ -82,8 +83,11 @@ fun OwedScreen(
                         Text("Open", color = c.muted, fontSize = 13.sp)
                         Text(Money.format(ui.owed.sumOf { maxOf(0L, it.openCents) }), color = c.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                     }
-                    Column(Modifier.fillMaxWidth().background(c.surface, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))) {
-                        ui.owed.forEachIndexed { i, p ->
+                    val paidUp = ui.owed.count { it.openCents <= 0 }
+                    val shown = if (showPaidUp) ui.owed else ui.owed.filter { it.openCents > 0 }
+                    if (shown.isEmpty()) Note("Everyone's paid up.")
+                    if (shown.isNotEmpty()) Column(Modifier.fillMaxWidth().background(c.surface, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))) {
+                        shown.forEachIndexed { i, p ->
                             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
                             Row(
                                 Modifier.fillMaxWidth().clickable(role = Role.Button) { openId = p.id }.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -108,6 +112,11 @@ fun OwedScreen(
                             }
                         }
                     }
+                    if (paidUp > 0) Text(
+                        if (showPaidUp) "Hide paid up" else "Show paid up ($paidUp)",
+                        color = c.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable(role = Role.Button) { showPaidUp = !showPaidUp }.padding(horizontal = 6.dp, vertical = 8.dp),
+                    )
                 }
             }
             Spacer(Modifier.height(24.dp).navigationBarsPadding())
@@ -193,7 +202,12 @@ private fun Person(
     }
 
     val paid = p.charges.filter { !it.open }
-    if (p.paybacks.isNotEmpty() || p.settled.isNotEmpty() || paid.isNotEmpty()) {
+    var showPaid by remember(p.id) { mutableStateOf(false) }
+    val paidCount = p.paybacks.size + p.settled.size + paid.size
+    if (paidCount > 0 && !showPaid) {
+        Text("Show paid ($paidCount)", color = c.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(role = Role.Button) { showPaid = true }.padding(horizontal = 6.dp, vertical = 8.dp))
+    }
+    if (showPaid && paidCount > 0) {
         Label("Paid")
         PageCard {
             p.settled.reversed().forEach { g ->

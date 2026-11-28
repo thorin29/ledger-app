@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.28.1]
+
+- **Owed to You hides what's paid:** people who owe nothing are hidden behind "Show paid up", and a
+  person's paid charges and payments back behind "Show paid".
+
 ## [0.28.0]
 
 Needs server 0.118.0.
