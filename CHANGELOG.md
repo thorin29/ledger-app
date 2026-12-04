@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.28.2]
+
+- Owed to You lists a person's open charges newest first.
+
 ## [0.28.1]
 
 - **Owed to You hides what's paid:** people who owe nothing are hidden behind "Show paid up", and a

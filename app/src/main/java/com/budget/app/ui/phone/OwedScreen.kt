@@ -136,7 +136,7 @@ private fun Person(
     val c = Budget.colors
     val ok = okColor()
     var note by remember(p) { mutableStateOf("") }
-    val open = p.charges.filter { it.open }
+    val open = p.charges.filter { it.open }.reversed() // newest first
     var ticked by remember(p) { mutableStateOf(setOf<String>()) }
     var pick by remember(p) { mutableStateOf<String?>(null) }
     val tickedCents = open.filter { it.key in ticked }.sumOf { it.leftCents }
