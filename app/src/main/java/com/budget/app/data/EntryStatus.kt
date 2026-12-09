@@ -40,7 +40,7 @@ object EntryStatuses {
 
     /**
      * A paid card payment's line, in parts joined with " · ": the date, what was planned, how much
-     * over, and why ("balance transfer", "after bills", "auto"). Only the "over" part is [Tone.WARN].
+     * over, and why ("balance transfer", "auto"). Only the "over" part is [Tone.WARN].
      */
     fun cardPaid(e: MonthEntry): List<EntryStatus> {
         val paid = e.actualCents ?: return emptyList()
@@ -51,7 +51,6 @@ object EntryStatuses {
             if (e.budgetedCents > 0 && over > 0) EntryStatus("${Money.format(over)} over", Tone.WARN) else null,
             when {
                 !e.paidNote.isNullOrBlank() -> e.paidNote.lowercase()
-                e.paidFromSurplus -> "after bills"
                 e.autoPaid -> "auto"
                 else -> null
             }?.let { EntryStatus(it, Tone.MUTED) },

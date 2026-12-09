@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.28.3]
+
+- Card payments no longer say "after bills".
+
 ## [0.28.2]
 
 - Owed to You lists a person's open charges newest first.
