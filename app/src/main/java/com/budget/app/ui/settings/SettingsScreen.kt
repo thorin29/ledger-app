@@ -84,6 +84,8 @@ fun MoreScreen(
     onOpenTransactions: () -> Unit = {},
     onOpenOwed: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
+    onOpenCashFlow: () -> Unit = {},
+    onOpenSetAside: () -> Unit = {},
     reviewCount: Int = 0,
 ) {
     val c = Budget.colors
@@ -161,6 +163,10 @@ fun MoreScreen(
             Item(Ph.LIST, "Transactions", onClick = onOpenTransactions)
             Divider()
             Item(Ph.HAND_COINS, "Owed to You", onClick = onOpenOwed)
+            Divider()
+            Item(Ph.TREND_UP, "Cash Flow", onClick = onOpenCashFlow)
+            Divider()
+            Item(Ph.PIGGY, "Set Aside", onClick = onOpenSetAside)
             Divider()
             Item(Ph.BELL, "Notifications", onClick = onOpenNotifications)
             Divider()

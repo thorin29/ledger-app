@@ -84,7 +84,7 @@ enum class Tab(val label: String, val icon: Ph, val iconOn: Ph) {
 private data class RecordRequest(val vm: MonthViewModel, val entry: MonthEntry?)
 
 /** What's open over More: one of its screens, or More itself. */
-private enum class MoreScreenKind { NONE, REVIEW, TRANSACTIONS, OWED, NOTIFICATIONS, UPDATE, PLAN }
+private enum class MoreScreenKind { NONE, REVIEW, TRANSACTIONS, OWED, NOTIFICATIONS, UPDATE, PLAN, CASH_FLOW, SET_ASIDE }
 
 /** Signed in: five tabs along the bottom, and the record sheet over any of them. */
 @Composable
@@ -342,6 +342,23 @@ fun MainScreen(container: AppContainer, session: SessionState.SignedIn) {
                         onUnlink = { txn -> phoneVm.unlinkPayback(txn) },
                         onDismiss = { person, txn -> phoneVm.dismissPayback(person, txn) },
                     )
+                    MoreScreenKind.CASH_FLOW -> com.budget.app.ui.phone.CashFlowScreen(
+                        ui = phone,
+                        onBack = {
+                            more = MoreScreenKind.NONE
+                            phoneVm.clearMessage()
+                        },
+                        onSetPayment = { key, cents, on -> phoneVm.setFlowPayment(key, cents, on) },
+                    )
+                    MoreScreenKind.SET_ASIDE -> com.budget.app.ui.phone.SetAsideScreen(
+                        ui = phone,
+                        onBack = {
+                            more = MoreScreenKind.NONE
+                            phoneVm.clearMessage()
+                        },
+                        onAdd = { name, cents -> phoneVm.addSetAside(name, cents) },
+                        onDone = { id -> phoneVm.closeSetAside(id) },
+                    )
                     MoreScreenKind.NOTIFICATIONS -> NotificationsScreen(container, onBack = { more = MoreScreenKind.NONE })
                     MoreScreenKind.NONE -> MoreScreen(
                         container, session,
@@ -364,6 +381,16 @@ fun MainScreen(container: AppContainer, session: SessionState.SignedIn) {
                             phoneVm.loadOwed()
                         },
                         onOpenNotifications = { more = MoreScreenKind.NOTIFICATIONS },
+                        onOpenCashFlow = {
+                            more = MoreScreenKind.CASH_FLOW
+                            phoneVm.clearMessage()
+                            phoneVm.loadCashFlow()
+                        },
+                        onOpenSetAside = {
+                            more = MoreScreenKind.SET_ASIDE
+                            phoneVm.clearMessage()
+                            phoneVm.loadSetAsides()
+                        },
                         reviewCount = reviewCount,
                     )
                 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.29.0]
+
+- More › Cash Flow (needs server 0.130): checking after what's set aside, the lowest point before
+  payday, and everything coming out and in, grouped by paycheck (three pay periods). Only the
+  period you're in is open, first 4 items, "+ N more" for the rest. Card and 0% payments are red;
+  tap one to change it (Full / None / Set), with what it does to the lowest point. Set saves it for
+  the web and the Tracker too. Bonuses waiting to arrive show in gray, not counted.
+- More › Set Aside: what's left of each set-aside and what's been spent from it, Done to release
+  the rest, and setting money aside by hand.
+
 ## [0.28.3]
 
 - Card payments no longer say "after bills".

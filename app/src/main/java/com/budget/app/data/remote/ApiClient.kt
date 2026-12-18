@@ -297,6 +297,35 @@ class ApiClient(
         }
     }
 
+    /** Cash Flow: three pay periods and the card payments to plan (server 0.130+). */
+    suspend fun cashFlow(): CashFlowResponse = decode(send("GET", "/api/v1/cash-flow"))
+
+    /** Saves a card or 0% payment: [cents] is the whole payment (paid so far included); null clears it. */
+    suspend fun setFlowPayment(key: String, cents: Long?, on: String?) {
+        val body = buildJsonObject {
+            put("key", key)
+            if (cents == null || on == null) put("cents", kotlinx.serialization.json.JsonNull) else {
+                put("cents", cents)
+                put("on", on)
+            }
+        }.toString()
+        send("POST", "/api/v1/cash-flow/payment", body = body)
+    }
+
+    /** Money set aside (server 0.130+). */
+    suspend fun setAsides(): SetAsidesResponse = decode(send("GET", "/api/v1/set-asides"))
+
+    suspend fun addSetAside(name: String, cents: Long) {
+        send("POST", "/api/v1/set-asides", body = buildJsonObject {
+            put("name", name)
+            put("cents", cents)
+        }.toString())
+    }
+
+    suspend fun closeSetAside(id: String) {
+        send("POST", "/api/v1/set-asides/close", body = buildJsonObject { put("id", id) }.toString())
+    }
+
     /** Owed to You: each person's charges, payments back and payments that may be theirs (server 0.116+). */
     suspend fun owed(): OwedResponse = decode(send("GET", "/api/v1/owed"))
 

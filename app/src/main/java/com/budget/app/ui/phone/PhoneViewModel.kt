@@ -29,6 +29,10 @@ data class PhoneUi(
     val categories: List<CategoryDto> = emptyList(),
     /** Owed to You; null until loaded. */
     val owed: List<OwedPersonDto>? = null,
+    /** Cash Flow; null until loaded. */
+    val cashFlow: com.budget.app.data.remote.CashFlowResponse? = null,
+    /** Money set aside; null until loaded. */
+    val setAsides: List<com.budget.app.data.remote.SetAsideDto>? = null,
     val loading: Boolean = false,
     /** Set when the server is older than these views (0.101). */
     val unsupported: Boolean = false,
@@ -115,6 +119,37 @@ class PhoneViewModel(private val c: AppContainer) : ViewModel() {
             }
             _ui.update { it.copy(message = note) }
             loadTransactions()
+        }
+    }
+
+    fun loadCashFlow() {
+        viewModelScope.launch { fetch { c.api.cashFlow() }?.let { r -> _ui.update { it.copy(cashFlow = r) } } }
+    }
+
+    fun loadSetAsides() {
+        viewModelScope.launch { fetch { c.api.setAsides() }?.let { r -> _ui.update { it.copy(setAsides = r.setAsides) } } }
+    }
+
+    /** Saves (or with null cents clears) a card payment on Cash Flow, then a fresh copy. */
+    fun setFlowPayment(key: String, cents: Long?, on: String?) = flowAction(if (cents == null) "Cleared." else "Payment set.") { c.api.setFlowPayment(key, cents, on) }
+
+    fun addSetAside(name: String, cents: Long) = flowAction("Set aside.") { c.api.addSetAside(name, cents) }
+
+    fun closeSetAside(id: String) = flowAction("Released.") { c.api.closeSetAside(id) }
+
+    private fun flowAction(done: String, call: suspend () -> Unit) {
+        viewModelScope.launch {
+            val note = try {
+                call()
+                done
+            } catch (e: ApiException) {
+                e.message ?: "The server refused that."
+            } catch (e: IOException) {
+                "You're offline. Try again when you're back."
+            }
+            _ui.update { it.copy(message = note) }
+            fetch { c.api.cashFlow() }?.let { r -> _ui.update { it.copy(cashFlow = r) } }
+            fetch { c.api.setAsides() }?.let { r -> _ui.update { it.copy(setAsides = r.setAsides) } }
         }
     }
 

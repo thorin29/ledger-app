@@ -257,3 +257,81 @@ data class LoyaltyCardDto(
 
 @Serializable
 data class LoyaltyListResponse(val cards: List<LoyaltyCardDto> = emptyList())
+
+/** Cash Flow (server 0.130+): three pay periods, card payments to plan, income not counted. */
+@Serializable
+data class CashFlowResponse(
+    val today: String = "",
+    val checkingCents: Long? = null,
+    val setAsideCents: Long = 0,
+    val periods: List<FlowPeriodDto> = emptyList(),
+    val expected: List<FlowExpectedDto> = emptyList(),
+    val cards: List<FlowCardDto> = emptyList(),
+)
+
+@Serializable
+data class FlowPeriodDto(
+    val from: String = "",
+    val to: String = "",
+    val payCents: Long = 0,
+    val lowCents: Long = 0,
+    val endCents: Long = 0,
+    val rows: List<FlowRowDto> = emptyList(),
+)
+
+@Serializable
+data class FlowRowDto(
+    val date: String = "",
+    val name: String = "",
+    /** Negative goes out. */
+    val cents: Long = 0,
+    /** pay, bill, card, debt or held (money set aside). */
+    val kind: String = "",
+    val balance: Long = 0,
+    val low: Boolean = false,
+    /** A card or 0% payment that can be changed: its key in cards. */
+    val cardKey: String? = null,
+    val set: Boolean = false,
+)
+
+@Serializable
+data class FlowExpectedDto(val date: String = "", val name: String = "", val cents: Long = 0, val note: String? = null)
+
+@Serializable
+data class FlowSavedDto(val cents: Long = 0, val on: String = "")
+
+@Serializable
+data class FlowCardDto(
+    val key: String = "",
+    /** card or debt (the 0% card). */
+    val kind: String = "card",
+    val name: String = "",
+    val info: String = "",
+    val dueOn: String = "",
+    /** What it pays from checking now. */
+    val cents: Long = 0,
+    val on: String = "",
+    val fullCents: Long = 0,
+    /** Already paid toward it; a saved amount is this plus what's paid from checking. */
+    val paidCents: Long = 0,
+    val saved: FlowSavedDto? = null,
+    val payoffCents: Long? = null,
+)
+
+/** Money set aside (server 0.130+). */
+@Serializable
+data class SetAsidesResponse(val setAsides: List<SetAsideDto> = emptyList())
+
+@Serializable
+data class SetAsideDto(
+    val id: String = "",
+    val name: String = "",
+    val cents: Long = 0,
+    val spentCents: Long = 0,
+    val leftCents: Long = 0,
+    val startedOn: String = "",
+    val charges: List<SetAsideChargeDto> = emptyList(),
+)
+
+@Serializable
+data class SetAsideChargeDto(val postedOn: String = "", val merchant: String = "", val cents: Long = 0)
