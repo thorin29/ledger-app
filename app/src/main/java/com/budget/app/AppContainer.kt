@@ -11,6 +11,7 @@ import com.budget.app.data.reminders.WeeklySummaryWorker
 import com.budget.app.data.reminders.BillReminderWorker
 import com.budget.app.data.ThemeMode
 import com.budget.app.data.Session
+import com.budget.app.data.AppLock
 import com.budget.app.data.Settings
 import com.budget.app.data.budgetStore
 import com.budget.app.data.local.BudgetDatabase
@@ -94,6 +95,15 @@ class AppContainer(context: Context) {
     suspend fun setWeeklySummary(on: Boolean) {
         settings.set(Settings.WEEKLY_SUMMARY, if (on) "on" else null)
         WeeklySummaryWorker.sync(app, on)
+    }
+
+    /** Fingerprint lock on this phone (the phone's PIN or pattern is the backup). Off unless turned on under More. */
+    val appLock: Flow<Boolean> = settings.observe(Settings.APP_LOCK).map { it == "on" }
+
+    suspend fun setAppLock(on: Boolean) {
+        settings.set(Settings.APP_LOCK, if (on) "on" else null)
+        AppLock.enabled.value = on
+        if (!on) AppLock.locked.value = false
     }
 
     /** Set when the app was opened from the weekly summary: show Insights. */

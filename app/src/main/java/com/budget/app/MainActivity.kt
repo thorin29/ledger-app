@@ -2,7 +2,12 @@ package com.budget.app
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.os.Build
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import com.budget.app.data.AppLock
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
@@ -13,19 +18,42 @@ import com.budget.app.data.update.UpdateNotifier
 import com.budget.app.ui.AppRoot
 import com.budget.app.ui.theme.BudgetTheme
 
-class MainActivity : ComponentActivity() {
+// A FragmentActivity so Android's fingerprint prompt can show over it.
+class MainActivity : FragmentActivity() {
     private val container get() = (application as BudgetApp).container
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         takeLink(intent)
+        // The fingerprint lock: locked from the start when it's on.
+        if (savedInstanceState == null) lifecycleScope.launch {
+            AppLock.started(container.appLock.first())
+            hideFromRecents()
+        }
         setContent {
             val appearance by container.appearance.collectAsState(initial = Appearance())
             BudgetTheme(appearance) {
                 AppRoot(container)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppLock.cameBack(System.currentTimeMillis())
+        hideFromRecents()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A trip to the fingerprint prompt or the camera isn't leaving the app.
+        if (!isChangingConfigurations) AppLock.wentAway(System.currentTimeMillis())
+    }
+
+    /** With the lock on, the recent-apps view shows a blank screen (Android 13+). Screenshots still work. */
+    private fun hideFromRecents() {
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!AppLock.enabled.value)
     }
 
     override fun onNewIntent(intent: Intent) {

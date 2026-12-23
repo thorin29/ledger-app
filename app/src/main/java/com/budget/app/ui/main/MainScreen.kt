@@ -426,6 +426,11 @@ fun MainScreen(container: AppContainer, session: SessionState.SignedIn) {
         )
     }
 
+    // The fingerprint lock covers everything but the loyalty cards.
+    val locked by com.budget.app.data.AppLock.locked.collectAsState()
+    val onLoyalty = tab == Tab.CARDS && loyaltyMode
+    if (locked && !onLoyalty) com.budget.app.ui.lock.LockScreen(onUnlocked = { com.budget.app.data.AppLock.locked.value = false })
+
     editingBalanceOf?.let { vm ->
         val ui by vm.ui.collectAsState()
         BalanceDialog(

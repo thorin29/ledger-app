@@ -54,5 +54,7 @@ class Settings(private val store: DataStore<Preferences>) {
         const val PLAN_EMPTY_LAST = "plan_empty_last"
         const val THEME_MODE = "theme_mode"
         const val ACCENT = "accent"
+        /** Fingerprint lock: "on" or unset. */
+        const val APP_LOCK = "app_lock"
     }
 }

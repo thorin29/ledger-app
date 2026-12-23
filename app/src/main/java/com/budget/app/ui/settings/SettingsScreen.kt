@@ -110,6 +110,9 @@ fun MoreScreen(
     val cardLead by container.cardReminderLead.collectAsState(initial = CardReminderLead.OFF)
     val setCardLead = rememberCardReminderSetter(container)
     val weekly by container.weeklySummary.collectAsState(initial = false)
+    val lockOn by container.appLock.collectAsState(initial = false)
+    val activity = androidx.compose.ui.platform.LocalContext.current as? androidx.fragment.app.FragmentActivity
+    var lockNote by remember { mutableStateOf<String?>(null) }
     val weeklyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         scope.launch { container.setWeeklySummary(true) }
     }
@@ -187,7 +190,22 @@ fun MoreScreen(
         SectionLabel("This phone", c.muted)
         Group {
             Item(Ph.CONTRAST, "Appearance", value = "${appearance.mode.label} · ${appearance.accent.label}", onClick = { showAppearance = true })
+            Divider()
+            Item(Ph.SHIELD, "Fingerprint lock", value = if (lockOn) "On" else "Off", onClick = {
+                val a = activity ?: return@Item
+                when {
+                    // Turning it off or on both need the owner: one unlock.
+                    !lockOn && !com.budget.app.ui.lock.Unlock.available(a) -> lockNote = "Set up a screen lock (and a fingerprint) in the phone's settings first."
+                    else -> com.budget.app.ui.lock.Unlock.prompt(a, if (lockOn) "Turn off the lock" else "Turn on the lock") { ok ->
+                        if (ok) {
+                            scope.launch { container.setAppLock(!lockOn) }
+                            lockNote = null
+                        }
+                    }
+                }
+            })
         }
+        lockNote?.let { Text(it, color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp)) }
 
         SectionLabel("App", c.muted)
         Group {

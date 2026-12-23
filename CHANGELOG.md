@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.30.0]
+
+- Fingerprint lock (More › This phone › Fingerprint lock, off until turned on). Ledger locks when
+  it opens and after 5 minutes away; the phone's own PIN or pattern unlocks it when a fingerprint
+  doesn't work, so there's no separate PIN. Loyalty cards (and the long-press shortcuts) open
+  without unlocking. With the lock on, the recent-apps view shows a blank screen (Android 13+);
+  screenshots still work.
+
 ## [0.29.0]
 
 - More › Cash Flow (needs server 0.130): checking after what's set aside, the lowest point before
