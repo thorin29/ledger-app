@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +47,7 @@ object Unlock {
         BiometricManager.from(activity).canAuthenticate(allowed) == BiometricManager.BIOMETRIC_SUCCESS
 
     /** Shows Android's unlock prompt; [onDone] gets true when it unlocked. */
-    fun prompt(activity: FragmentActivity, title: String, onDone: (Boolean) -> Unit) {
+    fun prompt(activity: FragmentActivity, title: String, onDone: (Boolean) -> Unit): BiometricPrompt {
         val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onDone(true)
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = onDone(false)
@@ -54,6 +58,7 @@ object Unlock {
             .setAllowedAuthenticators(allowed)
             .build()
         prompt.authenticate(info)
+        return prompt
     }
 }
 
@@ -62,11 +67,14 @@ object Unlock {
 fun LockScreen(onUnlocked: () -> Unit) {
     val c = Budget.colors
     val activity = LocalContext.current as? FragmentActivity
+    var showing by remember { mutableStateOf<BiometricPrompt?>(null) }
     val ask = {
-        activity?.let { a -> Unlock.prompt(a, "Unlock Ledger") { ok -> if (ok) onUnlocked() } }
+        activity?.let { a -> showing = Unlock.prompt(a, "Unlock Ledger") { ok -> if (ok) onUnlocked() } }
         Unit
     }
     LaunchedEffect(Unit) { ask() }
+    // Gone without unlocking (the loyalty cards opened): Android's prompt goes too.
+    DisposableEffect(Unit) { onDispose { showing?.cancelAuthentication() } }
     Box(
         Modifier
             .fillMaxSize()

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.30.1]
+
+- The long-press loyalty shortcuts no longer bring up the fingerprint prompt.
+- A "Loyalty Cards" tile for the pull-down Quick Settings panel opens straight to the loyalty
+  cards, without the fingerprint lock. Add it from the panel's edit (pencil) button.
+
 ## [0.30.0]
 
 - Fingerprint lock (More › This phone › Fingerprint lock, off until turned on). Ledger locks when
